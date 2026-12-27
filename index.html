@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>GTUS للتجارة تحت البحر</title>
+<meta name="claude:search" content="Bilingual Arabic and English website for GTUS, Global Trade Under Sea, a concept for moving oil through undersea pipelines. A real-time 3D ocean scene follows the scroll from a sea hub to Yanbu, along the seabed pipeline and out to a globe. Includes an interactive technology panel, a cost and price-per-barrel calculator, and a 3D Made in Saudi splash animation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#idea" data-en="Skip to content">انتقل إلى المحتوى</a>
+<div id="stage" aria-hidden="true"><canvas id="sea"></canvas><div id="veil"></div>
+  <div class="pin" id="pin-hub" data-en="European Hub, Mediterranean Sea">المحطة الأوروبية، البحر الأبيض المتوسط</div>
+  <div class="pin" id="pin-yanbu" data-en="Yanbu Port, Saudi Arabia">ميناء ينبع، المملكة العربية السعودية</div>
+  <div class="pin dot" id="pin-med" data-en="European Hub">المحطة الأوروبية</div>
+  <div class="pin dot" id="pin-atl" data-en="Atlantic Hub">محطة الأطلسي</div>
+  <div class="pin dot" id="pin-ind" data-en="Indian Ocean Hub">محطة المحيط الهندي</div>
+  <div class="pin dot ksa" id="pin-yan" data-en="Yanbu">ينبع</div>
+</div>
+
+<header id="bar">
+  <a class="logo" href="#top" aria-label="GTUS">
+    <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 21C14 5 26 3 38 9s16 6 24-1C54 20 44 21 34 16S14 11 2 21Z"/><path d="M4 30C16 15 27 13 38 19s15 6 23 0C53 30 44 31 34 26S15 20 4 30Z"/><path d="M12 36c9-10 18-11 27-6s13 5 20 1c-7 9-15 9-24 5S20 31 12 36Z"/></svg><b>GTUS</b></a>
+  <nav id="links" aria-label="الأقسام" data-en-label="Sections">
+    <a href="#idea" data-en="The idea">الفكرة</a><a href="#source" data-en="How it works">آلية العمل</a><a href="#world" data-en="Hubs">المحطات</a><a href="#tech" data-en="Technology">التقنيات</a><a href="#cost" data-en="Cost">التكلفة</a><a href="#saudi" data-en="Made in Saudi">صُنع في السعودية</a>
+  </nav>
+  <div class="tools">
+    <button id="motion" type="button" aria-pressed="false" data-en="Pause motion">أوقف الحركة</button>
+    <button id="lang" type="button" lang="en">English</button>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="links" data-en="Menu">القائمة</button>
+  </div>
+</header>
+
+<main>
+<section id="top" class="hero" data-tone="light">
+  <div class="intro">
+    <h1 data-en="The world's oil, crossing under the sea">نفط العالم يعبر من تحت البحر</h1>
+    <p data-en="GTUS, Global Trade Under Sea: a network of undersea pipelines linking oil producers to sea hubs that store the oil and load the world's tankers.">مشروع GTUS للتجارة العالمية تحت البحر: شبكة أنابيب بحرية تربط الدول المنتجة بمحطات في عرض البحر تخزّن النفط وتزوّد به ناقلات العالم.</p>
+    <p class="go"><a class="btn" href="#source" data-en="Follow the pipeline">اتبع خط الأنابيب</a><a class="btn alt" href="#cost" data-en="Estimate the cost">احسب التكلفة</a></p>
+  </div>
+  <dl class="facts">
+    <div><dt data-en="Yanbu to Suez route">مسار ينبع – السويس</dt><dd><bdi>~1,200</bdi> <span data-en="km">كم</span></dd></div>
+    <div><dt data-en="Barrels per day">برميل يوميًا</dt><dd><bdi>3M+</bdi></dd></div>
+    <div><dt data-en="Strategic sea hubs">محطات بحرية استراتيجية</dt><dd><bdi>3</bdi></dd></div>
+  </dl>
+</section>
+
+<section id="idea" data-tone="light">
+  <div class="say">
+    <h2 data-en="Fewer long hauls, one organised network">رحلات أقصر للناقلات، وشبكة واحدة منظّمة</h2>
+    <p data-en="Today tankers carry oil the whole way, from the producing country to the consuming one. GTUS moves the longest part of that journey into pipelines on the seabed, and brings the oil up at sea hubs close to its markets.">تنقل الناقلات النفط اليوم المسافة كاملة من الدولة المنتجة إلى الدولة المستهلكة. ينقل GTUS الجزء الأطول من الرحلة إلى أنابيب في قاع البحر، ثم يخرج النفط في محطات بحرية قريبة من أسواقه.</p>
+    <p data-en="The result is a complete marine infrastructure that makes moving and distributing oil better organised and more efficient.">والنتيجة بنية تحتية بحرية متكاملة تجعل نقل النفط وتوزيعه أكثر تنظيمًا وكفاءة.</p>
+  </div>
+</section>
+
+<section id="source" data-tone="light">
+  <div class="say">
+    <p class="stage" data-en="Stage 1 of 5">المرحلة 1 من 5</p>
+    <h2 data-en="Oil enters at Yanbu">يبدأ النفط من ينبع</h2>
+    <p data-en="Specialised pumping points receive oil from the producing countries. The first route starts at Yanbu Port on the Red Sea coast.">تستقبل نقاط ضخ متخصصة النفط من الدول المنتجة، ويبدأ المسار الأول من ميناء ينبع على ساحل البحر الأحمر.</p>
+  </div>
+</section>
+
+<section id="pipe" data-tone="deep">
+  <div class="hold"><div class="say">
+    <p class="stage" data-en="Stage 2 of 5">المرحلة 2 من 5</p>
+    <h2 data-en="Along the seabed">على قاع البحر</h2>
+    <p data-en="Pipelines built to work under the sea carry the oil without a break, with sensors along the whole line.">تنقل أنابيب مصممة للعمل تحت قاع البحار النفط بلا انقطاع، وتراقبها مستشعرات على امتداد الخط.</p>
+    <p class="km"><bdi id="km">0</bdi> <span data-en="km from Yanbu">كم من ينبع</span></p>
+    <div class="line"><i id="kmbar"></i></div>
+    <p class="ends"><span data-en="Yanbu">ينبع</span><span data-en="Suez, ~1,200 km">السويس، ~1,200 كم</span></p>
+  </div></div>
+</section>
+
+<section id="hub" data-tone="light">
+  <div class="say">
+    <p class="stage" data-en="Stage 3 of 5">المرحلة 3 من 5</p>
+    <h2 data-en="Up into the GTUS hub">يصعد إلى محطة GTUS</h2>
+    <p data-en="The oil reaches a strategic distribution hub fitted with very large storage tanks. One control centre manages the flow and tracks stock and transport across every hub.">يصل النفط إلى محطة توزيع استراتيجية مجهّزة بخزانات ضخمة. ويدير مركز تحكم موحّد التدفق ويراقب المخزون وعمليات النقل في كل المحطات.</p>
+  </div>
+</section>
+
+<section id="load" data-tone="light">
+  <div class="say">
+    <p class="stage" data-en="Stage 4 of 5">المرحلة 4 من 5</p>
+    <h2 data-en="Tankers load at the berth">تُعبّأ الناقلات عند الرصيف</h2>
+    <p data-en="Tankers from around the world dock at the hub and take on oil directly, on a booked schedule that cuts waiting time.">ترسو ناقلات من مختلف دول العالم وتتزوّد بالنفط مباشرة، وفق حجوزات مجدولة تقلّل وقت الانتظار.</p>
+  </div>
+</section>
+
+<section id="world" data-tone="deep">
+  <div class="say">
+    <p class="stage" data-en="Stage 5 of 5">المرحلة 5 من 5</p>
+    <h2 data-en="Three hubs feed the world's markets">ثلاث محطات تغذّي أسواق العالم</h2>
+    <p data-en="Oil leaves each hub for world markets on demand. Choose a hub to see it on the globe.">يخرج النفط من كل محطة إلى الأسواق حسب الطلب. اختر محطة لتراها على الكرة الأرضية.</p>
+    <div class="pick" id="hubs" role="group" aria-label="المحطات" data-en-label="Hubs">
+      <button type="button" data-hub="med" aria-pressed="true"><b data-en="European Hub">المحطة الأوروبية</b><span data-en="Mediterranean Sea">البحر الأبيض المتوسط</span></button>
+      <button type="button" data-hub="atl" aria-pressed="false"><b data-en="Atlantic Hub">محطة الأطلسي</b><span data-en="Atlantic Ocean">المحيط الأطلسي</span></button>
+      <button type="button" data-hub="ind" aria-pressed="false"><b data-en="Indian Ocean Hub">محطة المحيط الهندي</b><span data-en="Indian Ocean">المحيط الهندي</span></button>
+    </div>
+    <p class="note" data-en="Positions are an initial concept, not surveyed sites.">المواقع تصوّر أولي وليست مواقع ممسوحة.</p>
+  </div>
+</section>
+
+<section id="tech" data-tone="deep">
+  <div class="say">
+    <h2 data-en="Run the line yourself">شغّل الخط بنفسك</h2>
+    <p data-en="Choose a system and watch what it does to the pipeline.">اختر نظامًا وشاهد أثره على خط الأنابيب.</p>
+    <div class="pick" id="systems" role="group" aria-label="الأنظمة" data-en-label="Systems">
+      <button type="button" aria-pressed="true"><b data-en="Flow control by AI">إدارة التدفق بالذكاء الاصطناعي</b><span data-en="Adjusts the flow and forecasts demand">يضبط التدفق ويتنبأ بالطلب</span></button>
+      <button type="button" aria-pressed="false"><b data-en="Leak detection">اكتشاف التسرّبات والأعطال</b><span data-en="Smart sensors locate the fault">مستشعرات ذكية تحدّد موضع العطل</span></button>
+      <button type="button" aria-pressed="false"><b data-en="Pressure and temperature">الضغط ودرجة الحرارة</b><span data-en="Live monitoring along the line">مراقبة لحظية على امتداد الخط</span></button>
+      <button type="button" aria-pressed="false"><b data-en="Emergency stop">إيقاف الطوارئ</b><span data-en="Automatic control shuts the valve and stops the flow">تحكم آلي يغلق الصمام ويوقف التدفق</span></button>
+      <button type="button" aria-pressed="false"><b data-en="Tanker booking">حجوزات الناقلات</b><span data-en="Digital scheduling assigns the berth and loading time">جدولة رقمية تحدّد الرصيف وموعد التعبئة</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="cost" class="solid" data-tone="light">
+  <div class="wrap">
+    <div class="head"><h2 data-en="What does it cost, and what is the price per barrel?">كم يكلّف المشروع، وكم سعر نقل البرميل؟</h2>
+      <p data-en="Move the sliders to match your own studies. Every result updates straight away.">حرّك المؤشرات حسب دراساتك، وتتغيّر النتائج فورًا.</p></div>
+    <form id="calc" onsubmit="return false">
+      <div class="f"><label for="c-km" data-en="Pipeline length">طول الخط</label><output for="c-km"></output><input id="c-km" type="range" min="300" max="3000" step="10" value="1200"></div>
+      <div class="f"><label for="c-kmcost" data-en="Pipeline cost per km">تكلفة الكيلومتر من الخط</label><output for="c-kmcost"></output><input id="c-kmcost" type="range" min="3" max="20" step="0.5" value="9"></div>
+      <div class="f"><label for="c-hubs" data-en="Number of sea hubs">عدد المحطات البحرية</label><output for="c-hubs"></output><input id="c-hubs" type="range" min="1" max="3" step="1" value="1"></div>
+      <div class="f"><label for="c-hubcost" data-en="Cost per hub">تكلفة المحطة الواحدة</label><output for="c-hubcost"></output><input id="c-hubcost" type="range" min="0.5" max="8" step="0.1" value="2.5"></div>
+      <div class="f"><label for="c-flow" data-en="Flow per day">التدفق اليومي</label><output for="c-flow"></output><input id="c-flow" type="range" min="0.5" max="6" step="0.1" value="3"></div>
+      <div class="f"><label for="c-use" data-en="Share of the year at full flow">نسبة التشغيل من الطاقة الكاملة</label><output for="c-use"></output><input id="c-use" type="range" min="40" max="100" step="1" value="85"></div>
+      <div class="f"><label for="c-rate" data-en="Yearly return on capital">العائد السنوي على رأس المال</label><output for="c-rate"></output><input id="c-rate" type="range" min="2" max="16" step="0.5" value="8"></div>
+      <div class="f"><label for="c-years" data-en="Payback period">مدة الاسترداد</label><output for="c-years"></output><input id="c-years" type="range" min="10" max="40" step="1" value="25"></div>
+      <button class="btn alt" id="reset" type="button" data-en="Restore starting values">استعد القيم الأولية</button>
+    </form>
+    <div class="result">
+      <p class="price" aria-live="polite"><span data-en="Transport price per barrel">سعر نقل البرميل</span><bdi id="r-price"></bdi></p>
+      <p class="total"><span data-en="Total build cost">إجمالي تكلفة الإنشاء</span><bdi id="r-total"></bdi></p>
+      <div class="bars">
+        <div><span data-en="Pipeline">خط الأنابيب</span><bdi id="r-pipe"></bdi><i><u id="b-pipe"></u></i></div>
+        <div><span data-en="Sea hubs">المحطات البحرية</span><bdi id="r-hubs"></bdi><i><u id="b-hubs"></u></i></div>
+      </div>
+      <p class="year"><span data-en="Oil moved per year">النفط المنقول سنويًا</span><bdi id="r-vol"></bdi></p>
+    </div>
+    <div class="basis">
+      <p><b data-en="Illustrative estimate, not a quotation.">تقدير توضيحي وليس عرض سعر.</b> <span data-en="The per-km starting value comes from a real project: Nord Stream 2, a twin gas line of about 1,230 km that cost about €9.5 billion. The hub cost, return, utilisation and yearly running cost (4% of build cost) are our assumptions for you to replace. Links to the Atlantic and Indian Ocean hubs are not included.">القيمة الأولية للكيلومتر مأخوذة من مشروع حقيقي هو «نورد ستريم 2»، وهو خط غاز مزدوج طوله نحو 1,230 كم وكلّف نحو 9.5 مليار يورو. أما تكلفة المحطة والعائد ونسبة التشغيل وتكلفة التشغيل السنوية (4% من تكلفة الإنشاء) فافتراضات يمكنك استبدالها. ولا يشمل الحساب خطوط الربط مع محطتي الأطلسي والمحيط الهندي.</span> <a href="https://en.wikipedia.org/wiki/Nord_Stream_2" data-en="Nord Stream 2 figures">أرقام نورد ستريم 2</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="goals" data-tone="deep">
+  <div class="wide">
+    <h2 data-en="What GTUS sets out to do">ما الذي يسعى إليه GTUS</h2>
+    <ul>
+      <li data-en="Advance how oil is moved through marine infrastructure">تطوير أساليب نقل النفط عبر البنية التحتية البحرية</li>
+      <li data-en="Make global supply chains more efficient">تحسين كفاءة سلاسل الإمداد العالمية</li>
+      <li data-en="Cut waiting times for tankers">تقليل أوقات انتظار ناقلات النفط</li>
+      <li data-en="Add routes that bypass some maritime chokepoints">توفير خيارات نقل إضافية تتجاوز بعض الاختناقات البحرية</li>
+      <li data-en="Strengthen the security of world energy supply">تعزيز أمن إمدادات الطاقة العالمية</li>
+      <li data-en="Build a future network linking producers to world markets">بناء شبكة مستقبلية تربط الدول المنتجة بالأسواق العالمية</li>
+    </ul>
+  </div>
+</section>
+
+<section id="saudi" data-tone="light">
+  <div class="say">
+    <h2 data-en="A Saudi idea, rising from the Red Sea">فكرة سعودية تصعد من البحر الأحمر</h2>
+    <p data-en="The vision: GTUS becomes a complete global infrastructure for the oil trade, joining continents through a smart network of undersea pipelines and strategic hubs.">الرؤية: أن تصبح GTUS بنية تحتية عالمية متكاملة للتجارة النفطية، تربط القارات عبر شبكة ذكية من الأنابيب البحرية ومحطات التوزيع الاستراتيجية.</p>
+    <p class="go"><button class="btn green" id="again" type="button" data-en="Replay the splash">أعد الاندفاع من البحر</button></p>
+  </div>
+</section>
+</main>
+
+<footer class="solid">
+  <div class="wrap">
+    <p class="mark"><bdi>GTUS</bdi><span>Global Trade Under Sea</span></p>
+    <p class="motto" lang="en" dir="ltr">Bridging Continents, Powering Progress.</p>
+    <p class="note" data-en="A concept project. The 3D scenes are schematic and not to scale.">مشروع في مرحلة التصوّر. المشاهد ثلاثية الأبعاد توضيحية وليست بمقياس حقيقي.</p>
+    <a href="#top" data-en="Back to the surface">عُد إلى السطح</a>
+  </div>
+</footer>
+
+<p id="nogl" hidden data-en="This device can't show the 3D scene. Everything else on the page works.">لا يستطيع هذا الجهاز عرض المشهد ثلاثي الأبعاد، وبقية الصفحة تعمل كاملة.</p>
+<script src="vendor/three-r180.min.js"></script>
+<script src="data/shapes.js"></script>
+<script src="data/land.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/ui.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
