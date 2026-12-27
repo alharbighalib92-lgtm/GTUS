@@ -3,7 +3,7 @@
 (() => {
 const T = window.THREE;
 const { Vector3: V3, Color, MathUtils: M } = T;
-const HUB = new V3(120, 0, 0), LETTERS = new V3(120, 0, 84), SUN = new V3(-0.55, 0.42, 0.72).normalize();
+const HUB = new V3(120, 0, 0), LETTERS = new V3(120, 0, 84), SUN = new V3(-0.60, 0.40, 0.72).normalize(), DUSK = new V3(-0.20, 0.075, -1).normalize();
 const FLOOR = -34;
 const C = { white: 0xf3f6f5, steel: 0x9fb0b5, dark: 0x24363d, navy: 0x0b3553, red: 0xc93a28, sand: 0xe3c99a, deck: 0xb9c3c3, green: 0x006c35, rail: 0xdfe7e6 };
 
@@ -66,8 +66,9 @@ float caustic(vec2 uv,float t){vec2 p=mod(uv*6.2832,6.2832)-250.,i=p;float c=1.;
   for(int n=0;n<4;n++){float q=t*(1.-3.5/float(n+1));i=p+vec2(cos(q-i.x)+sin(q+i.y),sin(q-i.y)+cos(q+i.x));c+=1./length(vec2(p.x/(sin(i.x+q)/.005),p.y/(cos(i.y+q)/.005)));}
   c/=4.;c=1.17-pow(c,1.4);return pow(abs(c),8.);}`;
 const SKY = /* glsl */`
-vec3 skyCol(vec3 d,vec3 L){float y=max(d.y,0.);vec3 c=mix(vec3(.36,.66,.86),vec3(.018,.15,.42),pow(y,.62));
-  float s=max(dot(d,L),0.);c=mix(c,vec3(1.,.86,.66),.55*pow(s,5.)*(1.-y));c=mix(c,vec3(.80,.90,.92),.72*exp(-y*15.));return c;}`;
+vec3 skyCol(vec3 d,vec3 L){float y=max(d.y,0.);float s=clamp(dot(normalize(d.xz+1e-5),normalize(L.xz))*.5+.5,0.,1.);float w=pow(s,2.2);
+  vec3 lo=mix(vec3(.20,.17,.34),vec3(.74,.19,.055),w),mi=mix(vec3(.060,.090,.27),vec3(.27,.075,.14),w),hi=vec3(.008,.030,.115);
+  vec3 c=mix(lo,mi,smoothstep(0.,.17,y));c=mix(c,hi,smoothstep(.10,.62,y));float g=max(dot(d,L),0.);return c+vec3(1.,.50,.18)*(pow(g,14.)*.20+pow(g,90.)*.45);}`;
 const OUT = `\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n`;
 
 /* ---------- main ---------- */
@@ -80,30 +81,32 @@ function create(canvas, opts = {}) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, .5, 2600);
   const time = { value: 0 }, rip = { value: new T.Vector4(0, 0, 0, 0) }, swell = { value: 1 };
   const under = { value: 0 };
-  const FOG_AIR = new Color(.62, .80, .87), FOG_SEA = new Color(.004, .125, .165);
+  const FOG_AIR = new Color(.34, .19, .24), FOG_SEA = new Color(.004, .125, .165);
   scene.fog = new T.FogExp2(FOG_AIR.clone(), .0011);
   scene.background = FOG_AIR.clone();
 
   /* sky */
-  const sky = new T.Mesh(new T.SphereGeometry(2000, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: time, L: { value: SUN }, uB: under, sea: { value: FOG_SEA } },
+  const sky = new T.Mesh(new T.SphereGeometry(2000, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: time, L: { value: DUSK }, uB: under, sea: { value: FOG_SEA } },
     vertexShader: `varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `varying vec3 d;uniform vec3 L,sea;uniform float uT,uB;${NOISE}${SKY}
-      void main(){vec3 n=normalize(d);vec3 c=skyCol(n,L);float s=max(dot(n,L),0.);c+=vec3(1.,.9,.7)*(pow(s,900.)*14.+pow(s,40.)*.35);
-      if(n.y>.01){vec2 p=n.xz/(n.y+.16)*1.5+vec2(uT*.004,0.);float f=fbm(p*1.3+fbm(p*2.)*.7);float k=smoothstep(.55,.90,f)*smoothstep(.015,.16,n.y);
-        float lit=clamp(.6+(f-fbm(p*1.3+L.xz*.35+.2))*1.5,0.,1.2);c=mix(c,mix(vec3(.62,.74,.80),vec3(1.25,1.2,1.12),lit),k*.8);}
+      void main(){vec3 n=normalize(d);vec3 c=skyCol(n,L);float s=max(dot(n,L),0.);c+=vec3(1.,.50,.16)*smoothstep(.99935,.99965,s)*1.1;
+      if(n.y>.01){vec2 p=n.xz/(n.y+.16)*1.5+vec2(uT*.004,0.);float f=fbm(p*1.3+fbm(p*2.)*.7);float k=smoothstep(.46,.84,f)*smoothstep(.02,.15,n.y);
+        float lit=clamp(.6+(f-fbm(p*1.3+L.xz*.35+.2))*1.5,0.,1.2);float cw=pow(clamp(dot(normalize(n.xz),normalize(L.xz))*.5+.5,0.,1.),2.);c=mix(c,mix(vec3(.05,.05,.13),mix(vec3(.42,.24,.38),vec3(1.05,.30,.13),cw),lit),k*.82);}
       if(uB>.5)c=sea;gl_FragColor=vec4(c,1.);${OUT}}` }));
   scene.add(sky);
   const envScene = new T.Scene(); envScene.add(sky.clone());
   const sea0 = new T.Mesh(new T.CircleGeometry(1900, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x0c6d78 })); sea0.position.y = -30; envScene.add(sea0);
   const pm = new T.PMREMGenerator(R); scene.environment = pm.fromScene(envScene, 0, 1, 2500).texture; scene.environmentIntensity = .62; pm.dispose();
 
-  const sun = new T.DirectionalLight(0xfff0d8, 4.1); sun.position.copy(HUB).addScaledVector(SUN, 220); sun.target.position.copy(HUB); scene.add(sun, sun.target);
+  const sun = new T.DirectionalLight(0xffc48f, 3.1); sun.position.copy(HUB).addScaledVector(SUN, 220); sun.target.position.copy(HUB); scene.add(sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -115, right: 115, top: 115, bottom: -115, near: 20, far: 480 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .25;
+
+  scene.add(new T.HemisphereLight(0x7fa6e8, 0x24505e, 1.15));
 
   /* Every solid material gets depth tint and caustics below sea level. */
   const aqua = (m, extra = {}) => { m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uT: time, fogL: { value: scene.fog.color } }, extra.uniforms || {});
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;varying float vUp;${extra.v0 || ''}`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uT;varying vec3 vW;varying float vUp;${extra.v0 || ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${extra.vb || ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\nvec4 wq=vec4(transformed,1.);vec3 nq=objectNormal;\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;nq=mat3(instanceMatrix)*nq;\n#endif\nvW=(modelMatrix*wq).xyz;vUp=normalize(mat3(modelMatrix)*nq).y;${extra.v1 || ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;varying float vUp;uniform float uT;uniform vec3 fogL;${NOISE}${CAUSTIC}${extra.f0 || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${extra.fc || ''}`)
@@ -116,7 +119,7 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogL,1.-exp(-fogDensity*fogDensity*vFogDep
   const mats = {
     paint: aqua(new T.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .08 })),
     metal: aqua(new T.MeshStandardMaterial({ vertexColors: true, roughness: .32, metalness: .85 })),
-    glass: aqua(new T.MeshStandardMaterial({ vertexColors: true, roughness: .08, metalness: .9, envMapIntensity: 1.5 })),
+    glass: aqua(new T.MeshStandardMaterial({ vertexColors: true, roughness: .08, metalness: .9, envMapIntensity: 1.5, emissive: 0xffa24a, emissiveIntensity: .55 })),
     glow: new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
   };
 
@@ -233,8 +236,7 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogL,1.-exp(-fogDensity*fogDensity*vFogDep
   const ship = (x, z, ry, bob = 1) => { const s = proto.clone(); s.position.set(x, 0, z); s.rotation.y = ry; s.userData = { x, z, ry, bob, ph: rnd() * 6 }; ships.push(s); scene.add(s); return s; };
   BERTHS.forEach((a, i) => ship(HUB.x + Math.cos(a) * 80, HUB.z + Math.sin(a) * 80, -a + Math.PI / 2 * (i % 2 ? 1 : -1)));
   const mover = ships[0];
-  ship(-20, -190, .25); ship(300, -260, -.35);
-
+  
   /* ---- Yanbu station, palms ---- */
   { const k = new Kit(), at = (x, z) => ground(x, z);
     k.add('paint', box(50, 3, 56), 0xd9c7a0, -207, 2.5, 4);
@@ -270,33 +272,33 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogL,1.-exp(-fogDensity*fogDensity*vFogDep
   const oceanShader = { name: 'Ocean', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
     vertexShader: `uniform mat4 textureMatrix;varying vec4 vR;varying vec3 vW;${WAVES}
       void main(){vec4 w=modelMatrix*vec4(position,1.);float d=distance(w.xz,cameraPosition.xz);w.y+=wave(w.xz).x*exp(-d*.0022);vW=w.xyz;vR=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `uniform sampler2D tDiffuse;uniform vec3 L;uniform vec3 fogC;uniform float fogD,uMirror;uniform vec4 pads;uniform float padOn;varying vec4 vR;varying vec3 vW;${NOISE}${WAVES}${SKY}
+    fragmentShader: `uniform sampler2D tDiffuse;uniform vec3 L,K;uniform vec3 fogC;uniform float fogD,uMirror;uniform vec4 pads;uniform float padOn;varying vec4 vR;varying vec3 vW;${NOISE}${WAVES}${SKY}
       void main(){vec3 E=cameraPosition-vW;float dist=length(E);vec3 V=E/dist;vec3 w=wave(vW.xz);float far=exp(-dist*.006);
         vec2 p=vW.xz;float e=.12;vec2 q=p*.62+vec2(uT*.55,uT*.33),q2=p*1.7-vec2(uT*.7,-uT*.42);float n0=fbm(q)+.45*fbm(q2);
         vec2 dn=vec2(fbm(q+vec2(e,0.))+.45*fbm(q2+vec2(e,0.))-n0,fbm(q+vec2(0.,e))+.45*fbm(q2+vec2(0.,e))-n0)/e;
         vec3 N=normalize(vec3(-w.y-dn.x*.20*(far+.12),1.,-w.z-dn.y*.20*(far+.12)));vec3 col;
         if(cameraPosition.y>0.){
-          float F=.02+.98*pow(1.-max(dot(N,V),0.),5.);F=min(F,.62);
+          float F=.02+.98*pow(1.-max(dot(N,V),0.),5.);F=min(F,.78);
           vec3 rd=reflect(-V,N);rd.y=abs(rd.y);vec3 refl=skyCol(normalize(rd),L);
           if(uMirror>.5){vec4 r=vR;r.xy+=N.xz*r.w*.055;refl=texture2DProj(tDiffuse,r).rgb;}
           float se=vW.x+12.*sin(vW.z*.021)+6.*sin(vW.z*.053+1.);float shallow=smoothstep(-92.,-152.,se);
-          vec3 body=mix(vec3(.001,.085,.15),vec3(.004,.31,.36),clamp(.28+w.x*.42+pow(max(dot(-V,normalize(L*vec3(1.,.2,1.))),0.),3.)*.5,0.,1.));
-          body=mix(body,vec3(.10,.60,.56),shallow*.85);
-          col=mix(body,refl,F);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);col+=vec3(1.,.93,.78)*(pow(nh,900.)*9.+pow(nh,90.)*.18);
+          vec3 body=mix(vec3(.001,.030,.070),vec3(.004,.15,.20),clamp(.28+w.x*.42+pow(max(dot(-V,normalize(L*vec3(1.,.2,1.))),0.),3.)*.5,0.,1.));
+          body=mix(body,vec3(.045,.34,.36),shallow*.85);
+          col=mix(body,refl,F);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);col+=vec3(1.,.55,.22)*(pow(nh,700.)*16.+pow(nh,70.)*.50);
           float fn=fbm(p*.9+vec2(uT*.15,0.));float foam=smoothstep(.62,.98,w.x*.62+fn*.62)*.55*far;
           foam+=smoothstep(-139.,-150.,se)*smoothstep(.36,.62,fn+.22*sin(se*.7+uT*1.2));
           vec2 a=abs(p-pads.xy)-pads.zw;float bd=length(max(a,0.))+min(max(a.x,a.y),0.);foam+=padOn*smoothstep(5.5,0.,bd+fn*4.2)*.9;
           float hr=length(p-vec2(120.,0.));foam+=smoothstep(3.,0.,abs(hr-39.)+fn*4.)*.5;
           if(uRip.w>0.){float r=length(p-uRip.xy);float x=r-uRip.z*13.;foam+=exp(-abs(x)*.3)*smoothstep(.35,.7,fn+.2)*exp(-uRip.z*.8)*1.3;foam+=smoothstep(uRip.z*11.+6.,0.,r)*smoothstep(.42,.75,fn+.25*exp(-uRip.z*.5))*exp(-uRip.z*.35)*.9;}
-          col=mix(col,vec3(.90,.97,.96)*(.72+.4*max(dot(N,L),0.)),clamp(foam,0.,.94));
+          col=mix(col,vec3(.86,.70,.70)*(.55+.5*max(dot(N,K),0.)),clamp(foam,0.,.94));
           float fg=1.-exp(-fogD*fogD*dist*dist);vec3 hz=skyCol(normalize(vec3(-V.x,.012,-V.z)),L);col=mix(col,hz,fg);
         }else{
           float up=max(-V.y,0.);vec2 r=N.xz*.9;float sn=smoothstep(.60,.80,up+dot(r,V.xz)*.7+w.x*.05);
-          vec3 inC=mix(vec3(.02,.32,.36),vec3(.55,1.05,.98),sn);float g=pow(max(dot(normalize(-V+vec3(N.x,0.,N.z)*.55),L),0.),22.);col=inC*(.55+.9*max(n0-.35,0.))+vec3(1.,.96,.8)*g*2.4;
+          vec3 inC=mix(vec3(.02,.32,.36),vec3(.55,1.05,.98),sn);float g=pow(max(dot(normalize(-V+vec3(N.x,0.,N.z)*.55),K),0.),22.);col=inC*(.55+.9*max(n0-.35,0.))+vec3(1.,.96,.8)*g*2.4;
           float fg=1.-exp(-fogD*fogD*dist*dist);col=mix(col,fogC,fg);}
         gl_FragColor=vec4(col,1.);${OUT}}` };
   const ocean = new T.Reflector(og, { shader: oceanShader, textureWidth: small ? 384 : 900, textureHeight: small ? 512 : 560, clipBias: .02, multisample: 0 });
-  { const u = ocean.material.uniforms; u.uT = time; u.uRip = rip; u.uSwell = swell; u.L = { value: SUN }; u.fogC = { value: scene.fog.color }; u.fogD = { value: .0011 }; u.pads = pads; u.padOn = padOn; u.uMirror = { value: 1 }; ocean.material.side = T.DoubleSide; }
+  { const u = ocean.material.uniforms; u.uT = time; u.uRip = rip; u.uSwell = swell; u.L = { value: DUSK }; u.K = { value: SUN }; u.fogC = { value: scene.fog.color }; u.fogD = { value: .0011 }; u.pads = pads; u.padOn = padOn; u.uMirror = { value: 1 }; ocean.material.side = T.DoubleSide; }
   /* The mirrored camera sees x flipped, so the horizontal view offset must flip with it. */
   const mirror = ocean.onBeforeRender; ocean.onBeforeRender = (r, sc, c) => { if (c.position.y < 0 || slow > 2) return; const e = c.projectionMatrix.elements, o = e[8]; e[8] = -o; mirror.call(ocean, r, sc, c); e[8] = o; };
   ocean.rotation.x = -Math.PI / 2; ocean.frustumCulled = false; scene.add(ocean);
@@ -304,8 +306,8 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogL,1.-exp(-fogDensity*fogDensity*vFogDep
   /* ---- 3D lettering ---- */
   const lettering = (key, h, depth, bevel) => { const sh = window.GTUS_SHAPES[key].map(s => { const v = a => a.map(p => new T.Vector2(p[0] * h, p[1] * h)), o = new T.Shape(v(s.o)); o.holes = s.h.map(q => new T.Path(v(q))); return o; });
     const g = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * .55, bevelSegments: small ? 2 : 4, curveSegments: 1 }); g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.min.x + b.max.x) / 2, 0, -depth / 2); g.userData = { w: b.max.x - b.min.x }; return g; };
-  const face = (c, r = .22) => aqua(new T.MeshStandardMaterial({ color: c, roughness: r, metalness: .05, envMapIntensity: 1.2 }));
-  const whiteM = face(0xf7faf9), navyM = face(0x0b4562, .3), greenM = face(0x00652f, .16);
+  const face = (c, r = .22, e = .3) => aqua(new T.MeshStandardMaterial({ color: c, roughness: r, metalness: .05, envMapIntensity: 1.1, emissive: c, emissiveIntensity: e }));
+  const whiteM = face(0xf7faf9), navyM = face(0x0d5f86, .3, .25), greenM = face(0x00a653, .16, .34);
   const brand = new T.Group(), saudi = new T.Group(); for (const g of [brand, saudi]) { g.position.copy(LETTERS); scene.add(g); g.visible = false; }
   { const m = new T.Mesh(lettering('gtus', 21, 5, .5), [whiteM, navyM]); m.castShadow = m.receiveShadow = true; m.position.y = -1.6; brand.add(m); }
   { const put = (k, h, y, mt, d = 4.5) => { const m = new T.Mesh(lettering(k, h, d, h * .034), mt); m.position.y = y; m.castShadow = m.receiveShadow = true; saudi.add(m); return m; };
@@ -361,7 +363,7 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogL,1.-exp(-fogDensity*fogDensity*vFogDep
   plume.position.copy(LP); plume.visible = false; plume.frustumCulled = false; scene.add(plume);
 
   /* ---------- globe ---------- */
-  const gs = new T.Scene(); gs.background = new Color(.003, .05, .068); const gcam = new T.PerspectiveCamera(34, 1, .1, 60), globe = new T.Group(); gs.add(globe);
+  const gs = new T.Scene(); gs.background = new Color(.004, .022, .05); const gcam = new T.PerspectiveCamera(34, 1, .1, 60), globe = new T.Group(); gs.add(globe);
   const ll = (lat, lon, r = 2) => { const a = M.degToRad(lat), b = M.degToRad(lon); return new V3(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)).multiplyScalar(r); };
   const places = { med: [34.2, 25], atl: [-4, -31], ind: [-9, 92], yan: [24.09, 38.06] };
   { globe.add(new T.Mesh(new T.SphereGeometry(1.985, 96, 64), new T.ShaderMaterial({ vertexShader: `varying vec3 n,v;void main(){n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`, fragmentShader: `varying vec3 n,v;void main(){vec3 N=normalize(n);float f=pow(1.-max(dot(N,v),0.),2.6);float l=max(dot(N,normalize(vec3(-.55,.6,.6))),0.);vec3 c=mix(vec3(.002,.045,.07),vec3(.006,.15,.20),l)+vec3(.10,.62,.62)*f*.45+pow(max(dot(reflect(-normalize(vec3(-.55,.6,.6)),N),v),0.),30.)*.12;gl_FragColor=vec4(c,1.);${OUT}}` })));
@@ -375,6 +377,7 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogL,1.-exp(-fogDensity*fogDensity*vFogDep
   let gFocus = 'med', gYaw = -.45, gPitch = .3, gDrag = 0;
 
   /* ---------- camera and loop ---------- */
+  const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   let W = 1, H = 1, dir = 1, running = true, reduced = !!opts.reduced, view = null, last = 0, avg = 16, slow = 0, raf = 0;
   const cur = { p: new V3(120, 26, 250), t: new V3(120, 14, 0), ox: 0, oy: 0, init: false };
   const act = { brand: 99, saudi: 99, which: 'brand', stopT: 0, valve: 0, moor: 0 };
@@ -393,9 +396,13 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogL,1.-exp(-fogDensity*fogDensity*vFogDep
     pipePoint: u => path.getPointAt(M.clamp(u, 0, 1)), valveAt: VU,
     project(name, out) { const g = pins[name]; if (g) { const p = g.getWorldPosition(new V3()), n = p.clone().normalize(), d = n.dot(gcam.position.clone().sub(p).normalize()); p.project(gcam); out.x = (p.x * .5 + .5) * W; out.y = (-p.y * .5 + .5) * H; out.on = d > .12; return out; }
       const p = { hub: new V3(120, 53, 0), yanbu: new V3(-206, 27, -4) }[name].clone(); const z = p.clone().applyMatrix4(cam.matrixWorldInverse).z; p.project(cam); out.x = (p.x * .5 + .5) * W; out.y = (-p.y * .5 + .5) * H; out.on = z < 0; return out; },
+    point(x, y) { ptr.tx = x; ptr.ty = y; },
+    /* a tap on the water throws up a splash there */
+    poke(cx, cy) { if (!view || view.globe || reduced || !running || cam.position.y < 0) return false; const v = new V3(cx / W * 2 - 1, 1 - cy / H * 2, .5).unproject(cam).sub(cam.position); if (v.y > -.01) return false; const s = -cam.position.y / v.y; v.multiplyScalar(s).add(cam.position); if (v.distanceTo(cam.position) > 420) return false; burst(v.x, v.z, 4, 4, 11); return true; },
     step(dt) { frame(dt); }, get depth() { return cur.p.y; }, snap() { cur.init = false; }, get fps() { return 1000 / avg; }
   };
-  const q0 = new T.Quaternion();
+  const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.3, '#fff6'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+  const life = window.GTUS_LIFE({ T, scene, globe, Kit, mats, aqua, box, cyl, rnd, rr, path, HUB, LETTERS, BERTHS, time, small, NOISE, OUT, ll, places, ground, halo, px: motes.material.uniforms.px, shipProto: () => proto.clone() });
   function frame(dt) {
     if (!view) return; const T1 = running ? dt : 0; time.value += T1; const t = time.value;
     const wide = W / H > 1.05, k = 1 - Math.exp(-dt * (reduced ? 60 : 4.2));
@@ -404,13 +411,14 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogL,1.-exp(-fogDensity*fogDensity*vFogDep
     const ox = wide ? dir * (view.ox ?? .15) : 0, oy = wide ? (view.oy ?? 0) : (view.my ?? .2);
     if (!cur.init) { cur.p.copy(tp); cur.t.copy(view.t); cur.ox = ox; cur.oy = oy; cur.init = true; } else { const y0 = cur.p.y; cur.p.lerp(tp, k); cur.t.lerp(view.t, k); cur.ox += (ox - cur.ox) * k; cur.oy += (oy - cur.oy) * k; if (y0 > 0 !== cur.p.y > 0 && !view.globe) api.plunge(cur.p.x + (cur.t.x - cur.p.x) * .3, cur.p.z + (cur.t.z - cur.p.z) * .3); }
     if (view.globe) { const [la, lo] = places[gFocus], wantY = -M.degToRad(lo) + (reduced ? 0 : Math.sin(t * .15) * .12), dY = Math.atan2(Math.sin(wantY - gYaw), Math.cos(wantY - gYaw)); gYaw += dY * k * .5 + gDrag; gDrag *= .86; gPitch += (M.degToRad(la * .75 + 4) - gPitch) * k * .5; globe.rotation.set(gPitch, gYaw, 0, 'XYZ');
-      gcam.position.set(0, 0, wide ? 9.4 : Math.min(9.4 * Math.pow(1.05 / (W / H), .9), 17)); gcam.setViewOffset(W, H, cur.ox * W * 1.15, cur.oy * H, W, H); gcam.updateProjectionMatrix(); gcam.updateMatrixWorld();
+      gcam.position.set(0, 0, wide ? 9.4 : Math.min(9.4 * Math.pow(1.05 / (W / H), .9), 17)); gcam.setViewOffset(W, H, cur.ox * W * 1.15, cur.oy * H, W, H); gcam.updateProjectionMatrix(); gcam.updateMatrixWorld(); life.update({ t, dt: T1, below: true, cam: cam.position, look: cur.t, at: 'world', still: true });
       let i = 0; for (const n in pins) { const r = pins[n].children[1], s = 1 + ((t * .7 + i++ * .3) % 1) * 1.6; r.scale.setScalar(s); r.material.opacity = 1.35 - s * .5; } R.toneMappingExposure = 1.1; R.render(gs, gcam); return; }
     const bobA = reduced || !running ? 0 : 1, sea = Math.max(-1, Math.min(1, cur.p.y));
-    cam.position.copy(cur.p); cam.position.y += bobA * Math.sin(t * .5) * .35 * (Math.abs(sea)); cam.position.x += bobA * Math.sin(t * .31) * .4; if (Math.abs(cam.position.y) < .7) cam.position.y = cam.position.y < 0 ? -.7 : .7 + .5;
+    cam.position.copy(cur.p); cam.position.y += bobA * Math.sin(t * .5) * .35 * (Math.abs(sea)); cam.position.x += bobA * (Math.sin(t * .2) * (cur.p.y > 2 ? 5 : .6) + ptr.x * (cur.p.y > 2 ? 7 : 3)); cam.position.y += bobA * (cur.p.y > 2 ? Math.abs(ptr.y) * 2.5 : -ptr.y * 1.2); if (Math.abs(cam.position.y) < .7) cam.position.y = cam.position.y < 0 ? -.7 : .7 + .5;
     cam.lookAt(cur.t); cam.setViewOffset(W, H, cur.ox * W, cur.oy * H, W, H); cam.updateMatrixWorld();
-    const below = cam.position.y < 0; scene.fog.color.copy(below ? FOG_SEA : FOG_AIR); scene.background.copy(scene.fog.color); scene.fog.density = below ? .0142 : .00105; ocean.material.uniforms.fogD.value = scene.fog.density; ocean.material.uniforms.fogC.value = scene.fog.color;
-    under.value = below ? 1 : 0; sky.position.copy(cam.position); R.toneMappingExposure = below ? 1.3 : 1.06; scene.environmentIntensity = below ? .4 : .62;
+    ptr.x += (ptr.tx - ptr.x) * k * .5; ptr.y += (ptr.ty - ptr.y) * k * .5;
+    const below = cam.position.y < 0; scene.fog.color.copy(below ? FOG_SEA : FOG_AIR); scene.background.copy(scene.fog.color); scene.fog.density = below ? .0135 : .00085; ocean.material.uniforms.fogD.value = scene.fog.density; ocean.material.uniforms.fogC.value = scene.fog.color;
+    under.value = below ? 1 : 0; sky.position.copy(cam.position); R.toneMappingExposure = below ? 1.3 : 1.06; scene.environmentIntensity = below ? .5 : .85;
     ocean.position.set(Math.round(cam.position.x / 4) * 4, 0, Math.round(cam.position.z / 4) * 4); ocean.material.uniforms.uMirror.value = slow > 2 ? 0 : 1;
     motes.visible = shafts.visible = below; bubbles.material.uniforms.al.value *= Math.exp(-dt * .45); bubbles.visible = below && bubbles.material.uniforms.al.value > .02; shafts.position.set(cam.position.x, 0, cam.position.z - 26);
     /* flow */ const st = mode.value === 4 ? 1 : 0; stop.value += (st - stop.value) * Math.min(1, dt * 2.4); flow.value += T1 * 15 * (1 - stop.value) * (mode.value === 1 ? 1 + .45 * Math.sin(t * 1.1) : 1); wheel.rotation.y += (st * Math.PI * 3 - wheel.rotation.y) * Math.min(1, dt * 1.8);
@@ -420,12 +428,14 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogL,1.-exp(-fogDensity*fogDensity*vFogDep
     /* ships */ act.moor += ((mode.value === 5 ? 1 : 0) - act.moor) * Math.min(1, dt * .55); for (const s of ships) { const u = s.userData; s.position.y = -.25 + bobA * Math.sin(t * .6 + u.ph) * .16; s.rotation.set(bobA * Math.sin(t * .5 + u.ph) * .007, u.ry, bobA * Math.sin(t * .42 + u.ph) * .006); }
     if (mode.value === 5) { const u = mover.userData, o = Math.max(0, 1 - act.moor * 1.04) * 90; mover.position.x = u.x + Math.cos(BERTHS[0]) * o * .25 - Math.sin(BERTHS[0]) * -o; mover.position.z = u.z + Math.sin(BERTHS[0]) * o * .25 + Math.cos(BERTHS[0]) * -o; } else { mover.position.x = mover.userData.x; mover.position.z = mover.userData.z; if (mode.value !== 5) act.moor = 0; }
     /* fish */ fish.visible = below; if (below) for (let i = 0; i < NF; i++) { const f = fd[i], c = schools[f.g], a = f.a + t * .16 * f.v * (f.g === 1 ? -1 : 1), s = f.g === 1 ? -1 : 1; fm.position.set(c.x + Math.cos(a) * f.r * 1.7, c.y + f.y + Math.sin(a * 2 + f.a) * 1.3, c.z + Math.sin(a) * f.r); fm.rotation.set(0, -a - s * Math.PI / 2 + Math.sin(t * 7 + i) * .13 * bobA, 0); fm.scale.setScalar(f.s); fm.updateMatrix(); fish.setMatrixAt(i, fm.matrix); } fish.instanceMatrix.needsUpdate = true;
+    life.update({ t, dt: T1, below, cam: cam.position, look: cur.t, at: api.at, still: reduced || !running });
     R.shadowMap.autoUpdate = act.brand < 4 || act.saudi < 4 || mode.value === 5 || time.value < 1; R.render(scene, cam);
   }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); opts.lost?.(); }); canvas.addEventListener('webglcontextrestored', () => { R.shadowMap.needsUpdate = true; });
-  const loop = now => { raf = requestAnimationFrame(loop); const ms = Math.min(now - last || 16, 250); last = now; opts.before && opts.before(); if (document.hidden || opts.covered?.()) return; frame(Math.min(ms, 60) / 1000); opts.after && opts.after();
-    avg += (ms - avg) * .05; if (avg > 34 && slow < 4 && time.value > 2.5) { slow++; dpr = Math.max(.6, dpr * .8); resize(); avg = 20; } };
-  api.start = () => { last = performance.now(); raf = requestAnimationFrame(loop); }; api.stop = () => cancelAnimationFrame(raf); api.resize = resize; resize(); addEventListener('resize', resize);
+  let stale = false; /* resizing empties the canvas, so it waits for the start of the next frame */
+  const loop = now => { raf = requestAnimationFrame(loop); const ms = Math.min(now - last || 16, 250); last = now; opts.before && opts.before(); if (document.hidden || opts.covered?.()) return; if (stale) { stale = false; resize(); } frame(Math.min(ms, 60) / 1000); opts.after && opts.after();
+    avg += (ms - avg) * .05; if (avg > 34 && slow < 4 && time.value > 2.5) { slow++; dpr = Math.max(.6, dpr * .8); stale = true; avg = 20; } };
+  api.start = () => { last = performance.now(); raf = requestAnimationFrame(loop); }; api.stop = () => cancelAnimationFrame(raf); api.resize = resize; resize(); addEventListener('resize', () => { stale = true; });
   return api;
 }
 const BERTHS = [.62, Math.PI - .62, Math.PI + .7, -.7];

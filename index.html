@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>GTUS للتجارة تحت البحر</title>
-<meta name="claude:search" content="Bilingual Arabic and English website for GTUS, Global Trade Under Sea, a concept for moving oil through undersea pipelines. A real-time 3D ocean scene follows the scroll from a sea hub to Yanbu, along the seabed pipeline and out to a globe. Includes an interactive technology panel, a cost and price-per-barrel calculator, and a 3D Made in Saudi splash animation.">
+<meta name="claude:search" content="Bilingual Arabic and English website for GTUS, Global Trade Under Sea, a concept for moving oil through undersea pipelines. A real-time 3D ocean scene at sunset, with dolphins, boats, a helicopter and an inspection submarine, follows the scroll from a sea hub to Yanbu, along the seabed pipeline and out to a globe. Includes an interactive technology panel, a cost and price-per-barrel calculator, and a 3D Made in Saudi splash animation.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -20,7 +20,8 @@
   <div class="pin dot ksa" id="pin-yan" data-en="Yanbu">ينبع</div>
 </div>
 
-<header id="bar">
+<div id="flow" aria-hidden="true"><i></i></div>
+<header id="bar" class="deep">
   <a class="logo" href="#top" aria-label="GTUS">
     <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 21C14 5 26 3 38 9s16 6 24-1C54 20 44 21 34 16S14 11 2 21Z"/><path d="M4 30C16 15 27 13 38 19s15 6 23 0C53 30 44 31 34 26S15 20 4 30Z"/><path d="M12 36c9-10 18-11 27-6s13 5 20 1c-7 9-15 9-24 5S20 31 12 36Z"/></svg><b>GTUS</b></a>
   <nav id="links" aria-label="الأقسام" data-en-label="Sections">
@@ -34,11 +35,11 @@
 </header>
 
 <main>
-<section id="top" class="hero" data-tone="light">
+<section id="top" class="hero" data-tone="deep">
   <div class="intro">
     <h1 data-en="The world's oil, crossing under the sea">نفط العالم يعبر من تحت البحر</h1>
     <p data-en="GTUS, Global Trade Under Sea: a network of undersea pipelines linking oil producers to sea hubs that store the oil and load the world's tankers.">مشروع GTUS للتجارة العالمية تحت البحر: شبكة أنابيب بحرية تربط الدول المنتجة بمحطات في عرض البحر تخزّن النفط وتزوّد به ناقلات العالم.</p>
-    <p class="go"><a class="btn" href="#source" data-en="Follow the pipeline">اتبع خط الأنابيب</a><a class="btn alt" href="#cost" data-en="Estimate the cost">احسب التكلفة</a></p>
+    <p class="go"><a class="btn main" href="#source" data-en="Follow the pipeline">اتبع خط الأنابيب</a><a class="btn alt" href="#cost" data-en="Estimate the cost">احسب التكلفة</a></p>
   </div>
   <dl class="facts">
     <div><dt data-en="Yanbu to Suez route">مسار ينبع – السويس</dt><dd><bdi>~1,200</bdi> <span data-en="km">كم</span></dd></div>
@@ -47,7 +48,7 @@
   </dl>
 </section>
 
-<section id="idea" data-tone="light">
+<section id="idea" data-tone="deep">
   <div class="say">
     <h2 data-en="Fewer long hauls, one organised network">رحلات أقصر للناقلات، وشبكة واحدة منظّمة</h2>
     <p data-en="Today tankers carry oil the whole way, from the producing country to the consuming one. GTUS moves the longest part of that journey into pipelines on the seabed, and brings the oil up at sea hubs close to its markets.">تنقل الناقلات النفط اليوم المسافة كاملة من الدولة المنتجة إلى الدولة المستهلكة. ينقل GTUS الجزء الأطول من الرحلة إلى أنابيب في قاع البحر، ثم يخرج النفط في محطات بحرية قريبة من أسواقه.</p>
@@ -55,7 +56,7 @@
   </div>
 </section>
 
-<section id="source" data-tone="light">
+<section id="source" data-tone="deep">
   <div class="say">
     <p class="stage" data-en="Stage 1 of 5">المرحلة 1 من 5</p>
     <h2 data-en="Oil enters at Yanbu">يبدأ النفط من ينبع</h2>
@@ -74,7 +75,7 @@
   </div></div>
 </section>
 
-<section id="hub" data-tone="light">
+<section id="hub" data-tone="deep">
   <div class="say">
     <p class="stage" data-en="Stage 3 of 5">المرحلة 3 من 5</p>
     <h2 data-en="Up into the GTUS hub">يصعد إلى محطة GTUS</h2>
@@ -82,7 +83,7 @@
   </div>
 </section>
 
-<section id="load" data-tone="light">
+<section id="load" data-tone="deep">
   <div class="say">
     <p class="stage" data-en="Stage 4 of 5">المرحلة 4 من 5</p>
     <h2 data-en="Tankers load at the berth">تُعبّأ الناقلات عند الرصيف</h2>
@@ -119,6 +120,7 @@
 </section>
 
 <section id="cost" class="solid" data-tone="light">
+  <svg class="wave up" viewBox="0 0 2880 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C240 4 480 4 720 46S1200 88 1440 46S1920 4 2160 46S2640 88 2880 46V91H0Z"/><path d="M0 60C180 28 360 28 720 60S1260 92 1440 60S1800 28 2160 60S2700 92 2880 60V91H0Z"/></svg><svg class="wave down" viewBox="0 0 2880 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C240 4 480 4 720 46S1200 88 1440 46S1920 4 2160 46S2640 88 2880 46V91H0Z"/><path d="M0 60C180 28 360 28 720 60S1260 92 1440 60S1800 28 2160 60S2700 92 2880 60V91H0Z"/></svg>
   <div class="wrap">
     <div class="head"><h2 data-en="What does it cost, and what is the price per barrel?">كم يكلّف المشروع، وكم سعر نقل البرميل؟</h2>
       <p data-en="Move the sliders to match your own studies. Every result updates straight away.">حرّك المؤشرات حسب دراساتك، وتتغيّر النتائج فورًا.</p></div>
@@ -162,7 +164,7 @@
   </div>
 </section>
 
-<section id="saudi" data-tone="light">
+<section id="saudi" data-tone="deep">
   <div class="say">
     <h2 data-en="A Saudi idea, rising from the Red Sea">فكرة سعودية تصعد من البحر الأحمر</h2>
     <p data-en="The vision: GTUS becomes a complete global infrastructure for the oil trade, joining continents through a smart network of undersea pipelines and strategic hubs.">الرؤية: أن تصبح GTUS بنية تحتية عالمية متكاملة للتجارة النفطية، تربط القارات عبر شبكة ذكية من الأنابيب البحرية ومحطات التوزيع الاستراتيجية.</p>
@@ -172,6 +174,7 @@
 </main>
 
 <footer class="solid">
+  <svg class="wave up" viewBox="0 0 2880 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C240 4 480 4 720 46S1200 88 1440 46S1920 4 2160 46S2640 88 2880 46V91H0Z"/><path d="M0 60C180 28 360 28 720 60S1260 92 1440 60S1800 28 2160 60S2700 92 2880 60V91H0Z"/></svg>
   <div class="wrap">
     <p class="mark"><bdi>GTUS</bdi><span>Global Trade Under Sea</span></p>
     <p class="motto" lang="en" dir="ltr">Bridging Continents, Powering Progress.</p>
@@ -184,6 +187,7 @@
 <script src="vendor/three-r180.min.js"></script>
 <script src="data/shapes.js"></script>
 <script src="data/land.js"></script>
+<script src="js/life.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/ui.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

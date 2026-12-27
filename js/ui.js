@@ -8,18 +8,20 @@ let lang = 'ar', scene = null, tech = 0, moving = !calm;
 const texts = $$('[data-en]').map(e => ({ e, ar: e.textContent, en: e.dataset.en })), names = $$('[data-en-label]').map(e => ({ e, ar: e.getAttribute('aria-label'), en: e.dataset.enLabel }));
 const motionLabel = () => { const b = $('#motion'); b.textContent = moving ? (lang === 'ar' ? 'أوقف الحركة' : 'Pause motion') : (lang === 'ar' ? 'شغّل الحركة' : 'Play motion'); b.removeAttribute('aria-pressed'); };
 const setLang = l => { lang = l; root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr'; texts.forEach(t => t.e.textContent = t[l]); names.forEach(t => t.e.setAttribute('aria-label', t[l]));
-  const b = $('#lang'); b.textContent = l === 'ar' ? 'English' : 'العربية'; b.lang = l === 'ar' ? 'en' : 'ar'; motionLabel(); calc(); scene?.setDir(l === 'ar' ? 1 : -1); try { localStorage.setItem('gtus-lang', l); } catch {} layout(); };
+  const b = $('#lang'); b.textContent = l === 'ar' ? 'English' : 'العربية'; b.lang = l === 'ar' ? 'en' : 'ar'; motionLabel(); calc(); split(); scene?.setDir(l === 'ar' ? 1 : -1); try { localStorage.setItem('gtus-lang', l); } catch {} layout(); };
 
 /* ---- calculator ---- */
 const n = (v, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }), val = id => +$('#c-' + id).value;
 const unit = { km: v => [n(v), 'كم', 'km'], kmcost: v => ['$' + n(v, 1), 'مليون', 'million'], hubs: v => [n(v), '', ''], hubcost: v => ['$' + n(v, 1), 'مليار', 'billion'], flow: v => [n(v, 1), 'مليون برميل', 'million barrels'], use: v => [n(v) + '%', '', ''], rate: v => [n(v, 1) + '%', '', ''], years: v => [n(v), 'سنة', 'years'] };
 const say = ([a, ar, en]) => `\u2066${a}\u2069 ${lang === 'ar' ? ar : en}`.trim();
 const bn = v => say(['$' + n(v, 1), 'مليار', 'billion']);
+let shown = null, aim = 0, gl = 0;
+function glide(v) { aim = v; $('#r-price').dataset.v = '$' + n(v, 2); if (!moving || shown === null) { shown = v; $('#r-price').textContent = '$' + n(v, 2); return; } if (!gl) gl = requestAnimationFrame(function go() { shown += (aim - shown) * .16; const end = Math.abs(aim - shown) < .004; if (end) shown = aim; $('#r-price').textContent = '$' + n(shown, 2); gl = end ? 0 : requestAnimationFrame(go); }); }
 function calc() {
   for (const k in unit) { const i = $('#c-' + k), t = say(unit[k](+i.value)); i.style.setProperty('--p', (i.value - i.min) / (i.max - i.min) * 100 + '%'); i.setAttribute('aria-valuetext', t.replace(/[\u2066\u2069]/g, '')); i.parentNode.querySelector('output').textContent = t; }
   const pipe = val('km') * val('kmcost') / 1000, hubs = val('hubs') * val('hubcost'), total = pipe + hubs, r = val('rate') / 100, y = val('years');
   const yearly = total * (r / (1 - (1 + r) ** -y)) + total * .04, vol = val('flow') * 365 * val('use') / 100;
-  $('#r-price').textContent = '$' + n(yearly * 1000 / vol, 2); $('#r-total').textContent = bn(total); $('#r-pipe').textContent = bn(pipe); $('#r-hubs').textContent = bn(hubs);
+  glide(yearly * 1000 / vol); $('#r-total').textContent = bn(total); $('#r-pipe').textContent = bn(pipe); $('#r-hubs').textContent = bn(hubs);
   $('#b-pipe').style.width = pipe / total * 100 + '%'; $('#b-hubs').style.width = hubs / total * 100 + '%'; $('#r-vol').textContent = say([n(vol), 'مليون برميل', 'million barrels']);
 }
 $('#calc').addEventListener('input', calc);
@@ -59,7 +61,7 @@ function track() {
   const pk = Math.min(1, Math.max(0, (scrollY - spans.pipe.top) / (spans.pipe.h - innerHeight))); $('#km').textContent = n(Math.round(pk * 120) * 10); $('#kmbar').style.transform = `scaleX(${pk})`;
   const top = Object.keys(spans).findLast(k => spans[k].top <= scrollY + 30) || 'top'; $('#bar').classList.toggle('deep', spans[top].tone === 'deep' || scrollY > spans.saudi.top + spans.saudi.h - 30);
   if (id === 'saudi' && !inSaudi) { inSaudi = true; scene.rise('saudi'); } else if (id !== 'saudi') { if (inSaudi) inSaudi = false; if (id !== 'goals') scene.show('brand'); }
-  root.dataset.at = id; return id;
+  root.dataset.at = scene.at = id; $('#flow i').style.transform = `scaleY(${Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight))})`; return id;
 }
 const spot = {};
 function labels() { const id = root.dataset.at; for (const k in pins) { const e = document.getElementById('pin-' + k), on = pins[k] === id; if (!on) { if (e.style.opacity !== '0') e.style.opacity = 0; continue; } scene.project(k, spot); const w = e.offsetWidth, x = Math.min(innerWidth - w - 8, Math.max(8, spot.x - w / 2)), up = k === 'hub' || k === 'yanbu' ? 62 : 52; e.style.transform = `translate(${x}px,${Math.max(70, spot.y - up)}px)`; e.style.opacity = spot.on ? 1 : 0; } }
@@ -69,15 +71,26 @@ const covered = () => { const s = spans.cost; return s && scrollY >= s.top && sc
 const choose = (box, b) => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
 $$('#hubs button').forEach(b => b.onclick = () => { choose($('#hubs'), b); scene?.focus(b.dataset.hub); });
 $$('#systems button').forEach((b, i) => b.onclick = () => { choose($('#systems'), b); tech = i; scene?.tech(i); layout(); });
-$('#again').onclick = () => { if (!moving) { moving = true; scene?.setReduced(false); scene?.setRunning(true); motionLabel(); } scene?.rise('saudi'); };
-$('#motion').onclick = () => { moving = !moving; scene?.setReduced(!moving && calm); scene?.setRunning(moving); motionLabel(); };
+$('#again').onclick = () => { if (!moving) { moving = true; root.classList.remove('still'); scene?.setReduced(false); scene?.setRunning(true); motionLabel(); } scene?.rise('saudi'); };
+$('#motion').onclick = () => { moving = !moving; root.classList.toggle('still', !moving); scene?.setReduced(!moving && calm); scene?.setRunning(moving); motionLabel(); };
 $('#lang').onclick = () => setLang(lang === 'ar' ? 'en' : 'ar');
 const links = $('#links'), menu = $('#menu'), shut = () => { links.classList.remove('open'); menu.setAttribute('aria-expanded', false); };
 menu.onclick = () => menu.setAttribute('aria-expanded', links.classList.toggle('open'));
 links.onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('open')) { shut(); menu.focus(); } });
 
+/* ---- page motion: headline words, figures that count up, blocks that rise into view ---- */
+function split() { const h = $('h1'), t = h.textContent; h.setAttribute('aria-label', t); h.innerHTML = ''; t.split(' ').forEach((w, i) => { const o = document.createElement('span'), s = document.createElement('span'); o.className = 'w'; o.setAttribute('aria-hidden', 'true'); s.textContent = w; s.style.animationDelay = .15 + i * .11 + 's'; o.append(s); h.append(o, ' '); }); }
+if (!calm) {
+  root.classList.add('anim');
+  const rise = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting || e.boundingClientRect.top < 0)), { rootMargin: '0px 0px 60px 0px' });
+  $$('.say>*,#goals h2,#goals li,.head,.f,.result,.basis').forEach(e => { const i = [...e.parentNode.children].indexOf(e); e.classList.add('rise'); e.style.transitionDelay = Math.min(i, 6) * .07 + 's'; rise.observe(e); });
+  $$('.facts bdi').forEach((b, i) => { const txt = b.textContent, m = txt.match(/[\d,]+/)[0], to = +m.replace(/,/g, ''), t0 = performance.now() + 500 + i * 150; b.setAttribute('aria-label', txt); (function up() { const k = Math.min(1, Math.max(0, (performance.now() - t0) / 1500)); b.textContent = txt.replace(m, n(Math.round(to * (1 - (1 - k) ** 3)))); if (k < 1) requestAnimationFrame(up); })(); });
+}
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') scene?.point(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); }, { passive: true });
+addEventListener('click', e => { if (!e.target.closest('a,button,input,label,.solid,.pick,header') && !String(getSelection())) scene?.poke(e.clientX, e.clientY); });
+
 /* ---- start ---- */
-calc();
+calc(); split();
 const boot = () => {
   try { scene = GTUS_SCENE.create($('#sea'), { reduced: calm, covered, before: track, after: labels, lost: () => console.warn('GTUS: graphics context lost') }); }
   catch (e) { console.error(e); scene = null; $('#sea').remove(); $('#nogl').hidden = false; }
